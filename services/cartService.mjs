@@ -26,7 +26,7 @@ export const addToCart = async (userId, gameId, quantity = 1) => {
   }
 
   await cart.save();
-  return cart;
+  return await Cart.findOne({ user: userId }).populate("items.game");
 };
 
 export const getCart = async (userId) => {
@@ -41,5 +41,15 @@ export const removeFromCart = async (userId, gameId) => {
 
   cart.items = cart.items.filter((item) => item.game.toString() !== gameId);
   await cart.save();
-  return cart;
+  return await Cart.findOne({ user: userId }).populate("items.game");
+};
+
+export const updateCartItem = async (userId, itemId, quantity) => {
+  const cart = await Cart.findOne({ user: userId });
+  if (!cart) throw new AppError("Cart not found", 404);
+  const item = cart.items.id(itemId);
+  if (!item) throw new AppError("Cart item not found", 404);
+  item.quantity = quantity;
+  await cart.save();
+  return await Cart.findOne({ user: userId }).populate("items.game");
 };

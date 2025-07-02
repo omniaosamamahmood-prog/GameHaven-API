@@ -9,12 +9,20 @@ import orderRouter from "./routes/orderRoute.mjs";
 import adminRouter from "./routes/adminRoute.mjs";
 import gameRouter from "./routes/gameRoute.mjs";
 import wishlistRouter from "./routes/wishlistRoute.mjs";
-import reviewRouter from './routes/reviewRoute.mjs';
+import reviewRouter from "./routes/reviewRoute.mjs";
+import userRouter from "./routes/userRoute.mjs";
 import globalErrorHandler from "./controllers/errorController.mjs";
+import cors from "cors";
 
 dotenv.config();
 const app = express();
 
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(morgan("dev"));
 app.use(express.urlencoded({ extended: true }));
@@ -27,6 +35,7 @@ app.use("/api/admin", adminRouter);
 app.use("/api/games", gameRouter);
 app.use("/api/wishlist", wishlistRouter);
 app.use("/api/reviews", reviewRouter);
+app.use("/api/users", userRouter);
 
 app.use(globalErrorHandler);
 

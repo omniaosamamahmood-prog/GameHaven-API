@@ -16,11 +16,36 @@ export const fetchGames = async (filters) => {
     if (filters.maxPrice) query.price.$lte = parseFloat(filters.maxPrice);
   }
 
-  const limit = 5;
+  const limit = 6;
 
   const page = filters.page || 1;
   const totalGames = await Game.countDocuments(query);
   const skip = (page - 1) * limit;
+
+  // Sorting logic
+  let sort = {};
+  switch (filters.sort) {
+    case "price_asc":
+      sort = { price: 1 };
+      break;
+    case "price_desc":
+      sort = { price: -1 };
+      break;
+    case "title_asc":
+      sort = { title: 1 };
+      break;
+    case "title_desc":
+      sort = { title: -1 };
+      break;
+    case "platform_asc":
+      sort = { platform: 1 };
+      break;
+    case "platform_desc":
+      sort = { platform: -1 };
+      break;
+    default:
+      sort = {};
+  }
 
   if (totalGames === 0) {
     return {
@@ -32,10 +57,16 @@ export const fetchGames = async (filters) => {
   }
 
   if (page > Math.ceil(totalGames / limit))
-    throw new AppError("page not found", 404);
+    return {
+      total: totalGames,
+      page,
+      pageSize: limit,
+      games: [],
+    };
 
   const games = await Game.find(query)
     .populate("category")
+    .sort(sort)
     .skip(skip)
     .limit(limit);
 
@@ -50,6 +81,8 @@ export const fetchGames = async (filters) => {
       price: game.price,
       genre: game.genre,
       category: game.category?.name || null,
+      coverImage: game.coverImage,
+      description: game.description,
     })),
   };
 };
@@ -66,6 +99,8 @@ export const fetchGameById = async (id) => {
         price: game.price,
         genre: game.genre,
         category: game.category?.name || null,
+        coverImage: game.coverImage,
+        description: game.description,
         reviews: game.reviews || [],
       };
 };

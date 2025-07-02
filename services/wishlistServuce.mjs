@@ -1,6 +1,6 @@
 import Wishlist from "../models/Wishlist.mjs";
-import Game from "../models/Game.mjs"
-import User from "../models/User.mjs"
+import Game from "../models/Game.mjs";
+import User from "../models/User.mjs";
 import AppError from "../utils/appError.mjs";
 
 //get wishlist by user
@@ -19,20 +19,17 @@ export const addToWishlist = async (userId, gameId) => {
     throw new AppError("Game not found", 404);
   }
 
-  const wishlist = await Wishlist.findOneAndUpdate(
+  await Wishlist.findOneAndUpdate(
     { user: userId },
     { $addToSet: { games: gameId } },
     { new: true, upsert: true }
   );
 
-  const user = await User.findById(userId).select("name");
-
-  const wishlistObj = wishlist.toObject();
-  delete wishlistObj.games;
-  wishlistObj.userName = user?.name;
-  wishlistObj.gameTitle = game?.title;
-
-  return wishlistObj;
+  // Return the full, populated wishlist
+  const updatedWishlist = await Wishlist.findOne({ user: userId }).populate(
+    "games"
+  );
+  return updatedWishlist;
 };
 
 // Remove from wishlist
@@ -56,5 +53,3 @@ export const removeFromWishlist = async (userId, gameId) => {
 
   return { message: "Game has been removed from your wishlist successfully" };
 };
-
-

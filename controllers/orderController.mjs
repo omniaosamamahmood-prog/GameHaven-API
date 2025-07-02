@@ -3,7 +3,7 @@ import AppError from "../utils/appError.mjs";
 import {
   placeOrder,
   getOrders,
-  getAllOrders
+  getAllOrders,
 } from "../services/orderService.mjs";
 
 export const placeOrderController = catchAsync(async (req, res, next) => {
@@ -16,9 +16,6 @@ export const placeOrderController = catchAsync(async (req, res, next) => {
 
 export const getOrdersController = catchAsync(async (req, res, next) => {
   const orders = await getOrders(req.user._id);
-  if (!orders || orders.length === 0) {
-    return next(new AppError("No orders found for this user", 404));
-  }
   res.status(200).json(orders);
 });
 

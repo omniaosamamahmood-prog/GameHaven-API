@@ -3,6 +3,7 @@ import catchAsync from "../utils/catchAsync.mjs";
 import AppError from "../utils/appError.mjs";
 import "dotenv/config";
 import { getOneUser, addUser } from "../services/authService.mjs";
+import crypto from "crypto";
 
 export const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -55,4 +56,28 @@ export const registerController = catchAsync(async (req, res, next) => {
     message: "User registered successfully",
     data: newUser,
   });
+});
+
+export const googleAuthController = catchAsync(async (req, res, next) => {
+  const { email, name } = req.body;
+  if (!email) {
+    return next(new AppError("Email is required", 400));
+  }
+  let user = await getOneUser({ email });
+  if (!user) {
+    // Create a random password for Google users
+    const randomPassword = crypto.randomBytes(16).toString("hex");
+    await addUser({
+      name: name || email.split("@")[0],
+      email,
+      password: randomPassword,
+    });
+    user = await getOneUser({ email });
+  }
+  const token = jwt.sign(
+    { email: user.email, _id: user._id, role: user.role },
+    JWT_SECRET,
+    { expiresIn: "12h" }
+  );
+  res.status(200).json({ token });
 });
